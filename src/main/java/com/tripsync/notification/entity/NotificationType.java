@@ -1,0 +1,14 @@
+package com.tripsync.notification.entity;
+
+public enum NotificationType {
+    INVITATION_RECEIVED,
+    INVITATION_ACCEPTED,
+    INVITATION_REJECTED,
+    EXPENSE_ADDED,
+    EXPENSE_UPDATED,
+    EXPENSE_DELETED,
+    SETTLEMENT_RECORDED,
+    SETTLEMENT_DELETED,
+    ITINERARY_UPDATED,
+    MEMBER_REMOVED
+}

@@ -22,12 +22,12 @@ npm run preview      # serve dist/ on :3000 with the same proxy
 ### Docker
 
 `Dockerfile` builds the app and serves it with nginx, proxying `/api` and `/auth` to a service named `app`
-on port 8080 (the backend service in `../tripsync/docker-compose.yml`). To run it alongside the backend,
-add this to that compose file (paths assume both folders sit side by side):
+on port 8080 (the backend service in `../docker-compose.yml`). To run it alongside the backend,
+add this to that compose file (the path is relative to the `tripsync` root folder):
 
 ```yaml
   web:
-    build: ../tripsync-frontend
+    build: ./frontend
     ports:
       - "3000:80"
     depends_on:
@@ -68,7 +68,7 @@ Data fetching uses TanStack Query; routing uses React Router. No UI library, pla
 
 ## Backend contract
 
-Built against `../tripsync/API.md` (the completed backend). Extras it uses beyond the original code:
+Built against `../API.md` (the completed backend). Extras it uses beyond the original code:
 `/api/users/me` (GET/PATCH), expense list/edit/delete with `paidById`, `/balances/settle-up`,
 settlement list/delete, owner invitation list/cancel, `/api/invitations/me` and tripless accept/reject by token,
 leaving a trip, notifications `read-all`. On an older backend those screens show a note or fall back

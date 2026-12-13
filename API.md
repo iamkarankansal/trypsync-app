@@ -108,6 +108,25 @@ The logged-in user's email must match the invited email (403 otherwise). 409 if 
 - `ItineraryResponse = {id, tripId, date, notes, activities: ActivityResponse[]}`
 - `ActivityResponse = {id, title, description, location, startTime, endTime, estimatedCost, displayOrder}`
 
+## Plan with AI
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/api/trips/{tripId}/ai-plan` | `AiPlanRequest` (owner/editor; body optional) | 200 `AiPlanResponse` (preview, nothing saved) |
+| POST | `/api/trips/{tripId}/ai-plan/apply` | `ApplyAiPlanRequest` (owner/editor) | 200 `ApplyAiPlanResponse` |
+
+- Destination and dates come from the trip. Trips longer than 30 days get 400.
+- `AiPlanRequest = {budget?>0 (defaults to the trip budget), currency? (3 letters, default INR), travellers? 1..50 (default 1), origin?(200), preferences?(1000)}`
+- `AiPlanResponse = {summary, currency, totalEstimatedCost, withinBudget, days: AiPlanDay[], budgetBreakdown: [{category, amount, note}], tips: string[], details (agent's markdown), model}`
+- `AiPlanDay = {date, note?, activities: [{title, description?, location?, startTime, endTime, estimatedCost?, category?}]}`; `category` uses the expense categories.
+- `ApplyAiPlanRequest = {days: AiPlanDay[] (1..31, usually the preview minus days you dropped), existingDays?: SKIP (default) | REPLACE, budget?}`.
+  Days must be inside the trip and unique, and every activity must end after it starts (400). `budget` also sets the trip budget and is owner-only (403).
+- `ApplyAiPlanResponse = {daysCreated, daysReplaced, skippedDates, activitiesCreated, budgetUpdated, itineraries: ItineraryResponse[]}`
+- Members get one `ITINERARY_UPDATED` notification per apply.
+- Errors: 503 when the planner is not configured (`PLANNER_URL` empty) or not reachable, 504 when it times out
+  (`PLANNER_TIMEOUT_SECONDS`, default 180), 502 when it fails, 429 after `PLANNER_MAX_REQUESTS_PER_HOUR` (default 10) previews per user per hour.
+- The backend calls the agent's `POST /plan` with header `X-Agent-Key: $PLANNER_API_KEY`.
+
 ## Expenses, balances and settlements
 
 | Method | Path | Body | Response |
@@ -176,3 +195,4 @@ The person who made a change is never notified about it.
 - VIEWERs can no longer create or edit itinerary items; any member can now read a single itinerary.
 - `TripResponse` gained `status`, `budget`, `myRole`; `InvitationResponse` gained `tripTitle`, `invitedById`, `invitedByName`, `createdAt`, `emailSent`; `NotificationResponse` gained `tripTitle`.
 - New: `/api/users/me`, `/api/invitations/*`, notification unread count and read-all, CORS.
+- New: `/api/trips/{id}/ai-plan` and `/ai-plan/apply` (Plan with AI).

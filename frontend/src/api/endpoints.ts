@@ -57,6 +57,12 @@ export const itineraryApi = {
     http.del(`${trip(tripId)}/itineraries/${itId}/activities/${id}`),
 }
 
+export const aiPlannerApi = {
+  preview: (tripId: number, b: T.AiPlanRequest) => http.post<T.AiPlanResponse>(`${trip(tripId)}/ai-plan`, b),
+  apply: (tripId: number, b: T.ApplyAiPlanRequest) =>
+    http.post<T.ApplyAiPlanResponse>(`${trip(tripId)}/ai-plan/apply`, b),
+}
+
 export const expensesApi = {
   list: (tripId: number) => http.get<T.ExpenseResponse[]>(`${trip(tripId)}/expenses`),
   create: (tripId: number, b: T.ExpenseRequest) => http.post<T.ExpenseResponse>(`${trip(tripId)}/expenses`, b),

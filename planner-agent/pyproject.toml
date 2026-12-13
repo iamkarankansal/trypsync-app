@@ -1,0 +1,7 @@
+[project]
+name = "trip-planner-agent"
+version = "0.1.0"
+description = "PLAN YOUR NEXT TRIP WITH AGNETIC AI"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []

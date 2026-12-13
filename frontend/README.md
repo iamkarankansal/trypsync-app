@@ -42,7 +42,7 @@ add this to that compose file (the path is relative to the `tripsync` root folde
 | Trips | List with upcoming/past filter, create, edit (owner), delete (owner), overview dashboard |
 | Members | List, change role / remove (owner), invite by email and cancel pending invites (owner), leave trip |
 | Invitations | Pending invitations with accept/decline, email-link landing page, paste-a-link fallback |
-| Itinerary | Days with notes, activities with times, location, estimated cost (owner/editor) |
+| Itinerary | Days with notes, activities with times, location, estimated cost (owner/editor); ✨ Plan with AI: generate, review and apply a day-by-day plan with a budget breakdown |
 | Expenses | List with category filter and totals, budget bar, add/edit/delete, choose who paid, equal or custom splits |
 | Balances | Per-member balance table, suggested "who pays whom", record a payment, payment history with delete |
 | Documents | Drag-and-drop upload (10 MB limit), download, delete (owner or uploader) |
@@ -59,7 +59,7 @@ src/
   auth/              AuthContext (token, current user), JWT decode
   components/        Layout (top bar) and small UI kit
   pages/             top-level screens
-  pages/trip/        trip tabs (overview, itinerary, expenses, balances, documents, members)
+  pages/trip/        trip tabs (overview, itinerary, expenses, balances, documents, members) and AiPlanDialog
   lib/format.ts      money/date formatting, equal-split helper
 ```
 

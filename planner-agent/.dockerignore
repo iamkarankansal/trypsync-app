@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+venv
+.venv
+__pycache__
+*.pyc
+*.egg-info
+.git
+output
+tests
+my_graph.png

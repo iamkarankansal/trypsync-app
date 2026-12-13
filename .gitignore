@@ -44,3 +44,12 @@ uploads/
 
 # logs
 *.logs
+### Python (planner-agent) ###
+# Local-only Streamlit chat UI
+planner-agent/streamlit_app.py
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+.pytest_cache/

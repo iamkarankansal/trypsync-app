@@ -5,6 +5,7 @@ import type { ActivityRequest, ActivityResponse, ItineraryResponse } from '../..
 import { date, money, time } from '../../lib/format'
 import { ConfirmButton, Empty, ErrorBox, Field, Modal, Spinner, errorMessage } from '../../components/ui'
 import { useTrip } from './TripContext'
+import AiPlanDialog from './AiPlanDialog'
 
 function DayForm({ day, onDone }: { day?: ItineraryResponse; onDone: () => void }) {
   const { trip } = useTrip()
@@ -118,6 +119,7 @@ function ActivityForm({ dayId, activity, nextOrder, onDone }: { dayId: number; a
 type Dialog =
   | { kind: 'day'; day?: ItineraryResponse }
   | { kind: 'activity'; dayId: number; activity?: ActivityResponse; nextOrder: number }
+  | { kind: 'ai' }
   | null
 
 export default function ItineraryTab() {
@@ -125,6 +127,7 @@ export default function ItineraryTab() {
   const qc = useQueryClient()
   const [dialog, setDialog] = useState<Dialog>(null)
   const [actionError, setActionError] = useState<unknown>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const q = useQuery({ queryKey: ['itinerary', trip.id], queryFn: () => itineraryApi.list(trip.id) })
   const refresh = () => qc.invalidateQueries({ queryKey: ['itinerary', trip.id] })
 
@@ -148,12 +151,25 @@ export default function ItineraryTab() {
           {days.length} {days.length === 1 ? 'day' : 'days'} planned{totalCost > 0 && ` · est. ${money(totalCost)}`}
         </div>
         {canEdit && (
-          <button className="btn btn-primary" onClick={() => setDialog({ kind: 'day' })}>
-            + Add day
-          </button>
+          <div className="actions">
+            <button className="btn btn-ghost" onClick={() => setDialog({ kind: 'ai' })}>
+              ✨ Plan with AI
+            </button>
+            <button className="btn btn-primary" onClick={() => setDialog({ kind: 'day' })}>
+              + Add day
+            </button>
+          </div>
         )}
       </div>
       {actionError ? <div className="alert alert-error">{errorMessage(actionError)}</div> : null}
+      {notice && (
+        <div className="alert alert-success">
+          <span>{notice}</span>
+          <button className="btn btn-sm btn-ghost" onClick={() => setNotice(null)}>
+            OK
+          </button>
+        </div>
+      )}
 
       {q.isLoading ? (
         <Spinner />
@@ -161,7 +177,7 @@ export default function ItineraryTab() {
         <ErrorBox error={q.error} onRetry={() => q.refetch()} />
       ) : days.length === 0 ? (
         <Empty icon="🗓️" title="No itinerary yet">
-          {canEdit ? 'Add a day to start planning activities.' : 'The organisers have not planned any days yet.'}
+          {canEdit ? 'Add a day yourself, or let ✨ Plan with AI draft the whole trip.' : 'The organisers have not planned any days yet.'}
         </Empty>
       ) : (
         <ol className="timeline">
@@ -232,6 +248,17 @@ export default function ItineraryTab() {
       {dialog?.kind === 'day' && (
         <Modal title={dialog.day ? 'Edit day' : 'Add a day'} onClose={() => setDialog(null)}>
           <DayForm day={dialog.day} onDone={() => setDialog(null)} />
+        </Modal>
+      )}
+      {dialog?.kind === 'ai' && (
+        <Modal title="✨ Plan with AI" wide onClose={() => setDialog(null)}>
+          <AiPlanDialog
+            existing={days}
+            onDone={(msg) => {
+              setDialog(null)
+              setNotice(msg)
+            }}
+          />
         </Modal>
       )}
       {dialog?.kind === 'activity' && (

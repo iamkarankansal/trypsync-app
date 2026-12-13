@@ -175,3 +175,47 @@ export interface ApiErrorResponse {
   path?: string
   validationErrors?: Record<string, string> | null
 }
+
+// AI trip planner ("Plan with AI"). Destination and dates come from the trip.
+export interface AiPlanRequest {
+  budget?: number | null
+  currency?: string
+  travellers?: number
+  origin?: string
+  preferences?: string
+}
+export interface AiPlanActivity {
+  title: string
+  description: string | null
+  location: string | null
+  startTime: string
+  endTime: string
+  estimatedCost: number | null
+  category: ExpenseCategory | null
+}
+export interface AiPlanDay { date: string; note: string | null; activities: AiPlanActivity[] }
+export interface AiBudgetLine { category: ExpenseCategory; amount: number; note: string | null }
+export interface AiPlanResponse {
+  summary: string
+  currency: string
+  totalEstimatedCost: number
+  withinBudget: boolean | null
+  days: AiPlanDay[]
+  budgetBreakdown: AiBudgetLine[]
+  tips: string[]
+  details: string
+  model: string
+}
+export interface ApplyAiPlanRequest {
+  days: AiPlanDay[]
+  existingDays: 'SKIP' | 'REPLACE'
+  budget?: number | null
+}
+export interface ApplyAiPlanResponse {
+  daysCreated: number
+  daysReplaced: number
+  skippedDates: string[]
+  activitiesCreated: number
+  budgetUpdated: boolean
+  itineraries: ItineraryResponse[]
+}

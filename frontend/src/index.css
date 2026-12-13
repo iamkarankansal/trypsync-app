@@ -289,3 +289,14 @@ input[type='checkbox'] { width: auto; accent-color: var(--primary); }
 .notif.unread { background: linear-gradient(90deg, var(--primary-soft), transparent 40%); margin: 0 -1.25rem; padding-left: 1.25rem; padding-right: 1.25rem; }
 .notif-icon { font-size: 1.3rem; }
 .profile { display: flex; align-items: center; gap: 1rem; }
+
+/* Plan with AI */
+.ai-summary { background: var(--primary-soft); border-radius: var(--radius); padding: 0.85rem 1rem; }
+.ai-summary p { margin: 0 0 0.5rem; }
+.ai-stats { align-items: center; }
+.ai-stats > * { flex: 0 0 auto; }
+.ai-day { margin-bottom: 0; padding: 0.85rem 1rem; }
+.ai-day-off { opacity: 0.55; }
+.ai-day .activities { margin-top: 0.35rem; }
+.ai-tips ul { margin: 0; padding-left: 1.1rem; }
+.ai-details { white-space: pre-wrap; font-size: 0.82rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; max-height: 320px; overflow: auto; }

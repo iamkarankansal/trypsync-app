@@ -2,8 +2,10 @@
 
 TripSync is a full-stack app for planning group trips. One person creates a trip, invites friends by email, and
 the group plans the itinerary, logs shared expenses, sees who owes whom, settles up, and keeps trip documents in one place.
+An AI agent can draft the whole day-by-day itinerary and budget for you.
 
-**Backend:** Spring Boot REST API · **Frontend:** React single-page app
+**Backend:** Spring Boot REST API · **Frontend:** React single-page app ·
+**AI planner:** Python agent service in [`planner-agent/`](planner-agent) (FastAPI, LangGraph, OpenAI)
 
 ![Trip overview](frontend/docs/3-overview.png)
 
@@ -16,6 +18,10 @@ the group plans the itinerary, logs shared expenses, sees who owes whom, settles
 - **Invitations:** invite people by email (sent through Resend) with a 48-hour link. They can accept or decline
   from the email or from their invitations page.
 - **Itinerary:** plan the trip day by day, with activities, times, locations and estimated costs.
+- **Plan with AI:** give a budget, group size and preferences, and an AI agent (LangGraph + OpenAI, with live
+  weather, Google Places/Tavily search and currency tools) returns a structured day-by-day plan with times, costs and
+  a budget breakdown. You review it, pick the days to keep and save them to the itinerary in one click.
+  The backend calls the agent over HTTP with a shared key, time-outs and a per-user hourly limit.
 - **Expense splitting:** add expenses with a category and choose who paid. Split them equally or with custom amounts,
   then edit or delete them later.
 - **Balances and settle-up:** see each member's balance and get suggested payments ("A pays B ₹X") that settle the
@@ -36,7 +42,8 @@ the group plans the itinerary, logs shared expenses, sees who owes whom, settles
 | Email | Resend API (optional) |
 | API docs | springdoc OpenAPI / Swagger UI |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, plain CSS (light and dark mode) |
-| Testing | JUnit 5, Spring Boot Test, MockMvc, H2 (34 tests) |
+| AI planner | Python 3.11, FastAPI, LangGraph ReAct agent, OpenAI (structured output), separate service |
+| Testing | JUnit 5, Spring Boot Test, MockMvc, H2 (44 tests); pytest for the agent |
 | DevOps | Docker, Docker Compose, nginx (frontend image) |
 
 ## Screenshots
@@ -44,6 +51,8 @@ the group plans the itinerary, logs shared expenses, sees who owes whom, settles
 | Expenses | Balances and settle-up |
 |---|---|
 | ![Expenses](frontend/docs/5-expenses.png) | ![Balances](frontend/docs/6-balances.png) |
+| **Plan with AI: preview** | **Saved to the itinerary** |
+| ![AI plan preview](frontend/docs/7-ai-plan-preview.png) | ![AI plan applied](frontend/docs/8-ai-plan-applied.png) |
 
 ## Project structure
 
@@ -59,11 +68,13 @@ tripsync/
 │   ├── settlement/    recorded payments
 │   ├── document/      file uploads
 │   ├── notification/  in-app notifications
+│   ├── planner/       "Plan with AI": agent client, preview and apply
 │   └── common/, config/
 ├── src/main/resources/db/migration/   Flyway SQL (V1 to V8)
 ├── src/test/                          API and unit tests
 ├── frontend/                          React + Vite app
-├── docker-compose.yml                 MySQL, Redis and the backend
+├── planner-agent/                     AI trip planner service (Python, FastAPI, LangGraph, OpenAI)
+├── docker-compose.yml                 MySQL, Redis, the backend and (profile "ai") the AI planner
 └── API.md                             full API reference
 ```
 
@@ -108,16 +119,11 @@ This starts MySQL, Redis and the API at `http://localhost:8080`. Flyway creates 
 
 ```powershell
 docker compose up -d mysql redis
-
-# mvnw does not read .env, so load it into this PowerShell session first
-Get-Content .env | Where-Object { $_ -match '^\s*[^#][^=]*=.+' } | ForEach-Object {
-    $name, $value = $_ -split '=', 2
-    Set-Item -Path "Env:$($name.Trim())" -Value $value.Trim()
-}
-$env:DB_URL = "jdbc:mysql://localhost:3307/tripsync_db"   # MySQL from compose is on port 3307
-
 .\mvnw.cmd spring-boot:run
 ```
+
+The app reads the root `.env` by itself (`spring.config.import` in `application.properties`), and by default it
+connects to the compose MySQL on `localhost:3307`. Real environment variables still override `.env`.
 
 Once the API is running, Swagger UI is at http://localhost:8080/swagger-ui.html.
 
@@ -134,6 +140,19 @@ npm run dev
 Open http://localhost:3000, register an account and create your first trip. The dev server forwards `/api` and `/auth`
 calls to `http://localhost:8080`. To use a different address, set `VITE_BACKEND_URL` in `frontend/.env`.
 
+### Plan with AI (optional)
+
+The AI planner is a separate Python service in `planner-agent/` (see [its README](planner-agent/README.md)).
+The backend talks to it only over HTTP (`POST /plan`), so either side can be changed, scaled or deployed on its own.
+It reads the same root `.env`: fill in `OPENAI_API_KEY`, the tool keys and `PLANNER_API_KEY` (any long random string). Then either:
+
+- **Docker:** from the repo root, run `docker compose --profile ai up -d --build`. The backend reaches the agent at `http://planner:8000`.
+- **Local:** in `planner-agent`, run `pip install -r requirements.txt` then `uvicorn main:app --port 8000`,
+  and set `PLANNER_URL=http://localhost:8000` in `.env`.
+
+Open a trip, go to **Itinerary** and click **✨ Plan with AI**. Planning takes about a minute. If `PLANNER_URL` is empty,
+the button returns a clear "not configured" error and the rest of the app works as before.
+
 ### Optional settings
 
 - **Email:** if `RESEND_API_KEY` is empty, invitations still work. No email is sent, and the accept link is printed in the backend log.
@@ -146,7 +165,8 @@ calls to `http://localhost:8080`. To use a different address, set `VITE_BACKEND_
 .\mvnw.cmd test
 ```
 
-This runs 34 tests: API flows through the real security chain, plus unit tests for the settle-up logic.
+This runs 44 tests: API flows through the real security chain, plus unit tests for the settle-up logic,
+the AI planner client (against a local HTTP stub) and its rate limit. The agent itself is mocked, so no OpenAI key is needed.
 They use an in-memory H2 database with the real Flyway migrations, so you don't need MySQL, Redis or an email key.
 
 ## API

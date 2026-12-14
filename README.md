@@ -5,7 +5,7 @@ the group plans the itinerary, logs shared expenses, sees who owes whom, settles
 An AI agent can draft the whole day-by-day itinerary and budget for you.
 
 **Backend:** Spring Boot REST API · **Frontend:** React single-page app ·
-**AI planner:** Python agent service in [`planner-agent/`](planner-agent) (FastAPI, LangGraph, OpenAI)
+**AI planner:** Python agent service in [`planner-agent/`](planner-agent) (FastAPI, LangGraph, OpenAI or Gemini)
 
 ![Trip overview](frontend/docs/3-overview.png)
 
@@ -18,7 +18,7 @@ An AI agent can draft the whole day-by-day itinerary and budget for you.
 - **Invitations:** invite people by email (sent through Resend) with a 48-hour link. They can accept or decline
   from the email or from their invitations page.
 - **Itinerary:** plan the trip day by day, with activities, times, locations and estimated costs.
-- **Plan with AI:** give a budget, group size and preferences, and an AI agent (LangGraph + OpenAI, with live
+- **Plan with AI:** give a budget, group size and preferences, and an AI agent (LangGraph + OpenAI or Gemini, with live
   weather, Google Places/Tavily search and currency tools) returns a structured day-by-day plan with times, costs and
   a budget breakdown. You review it, pick the days to keep and save them to the itinerary in one click.
   The backend calls the agent over HTTP with a shared key, time-outs and a per-user hourly limit.
@@ -42,7 +42,7 @@ An AI agent can draft the whole day-by-day itinerary and budget for you.
 | Email | Resend API (optional) |
 | API docs | springdoc OpenAPI / Swagger UI |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, plain CSS (light and dark mode) |
-| AI planner | Python 3.11, FastAPI, LangGraph ReAct agent, OpenAI (structured output), separate service |
+| AI planner | Python 3.11, FastAPI, LangGraph ReAct agent, OpenAI or Gemini (structured output), separate service |
 | Testing | JUnit 5, Spring Boot Test, MockMvc, H2 (44 tests); pytest for the agent |
 | DevOps | Docker, Docker Compose, nginx (frontend image) |
 
@@ -73,7 +73,7 @@ tripsync/
 ├── src/main/resources/db/migration/   Flyway SQL (V1 to V8)
 ├── src/test/                          API and unit tests
 ├── frontend/                          React + Vite app
-├── planner-agent/                     AI trip planner service (Python, FastAPI, LangGraph, OpenAI)
+├── planner-agent/                     AI trip planner service (Python, FastAPI, LangGraph, OpenAI or Gemini)
 ├── docker-compose.yml                 MySQL, Redis, the backend and (profile "ai") the AI planner
 └── API.md                             full API reference
 ```
@@ -166,8 +166,12 @@ the button returns a clear "not configured" error and the rest of the app works 
 ```
 
 This runs 44 tests: API flows through the real security chain, plus unit tests for the settle-up logic,
-the AI planner client (against a local HTTP stub) and its rate limit. The agent itself is mocked, so no OpenAI key is needed.
+the AI planner client (against a local HTTP stub) and its rate limit. The agent itself is mocked, so no LLM key is needed.
 They use an in-memory H2 database with the real Flyway migrations, so you don't need MySQL, Redis or an email key.
+
+## Deploy
+
+The whole stack runs on free tiers (Render, TiDB Cloud, Gemini, optional Upstash). See [DEPLOY.md](DEPLOY.md).
 
 ## API
 

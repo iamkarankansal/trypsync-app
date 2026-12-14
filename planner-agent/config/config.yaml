@@ -1,8 +1,11 @@
-# Default models. Override with OPENAI_MODEL / GROQ_MODEL in .env.
+# Default models. Override with OPENAI_MODEL / GEMINI_MODEL / GROQ_MODEL in .env.
 llm:
   openai:
     provider: "openai"
     model_name: "gpt-5.4-mini"
+  gemini:
+    provider: "gemini"
+    model_name: "gemini-3.5-flash-lite"
   groq:
     provider: "groq"
     model_name: "llama-3.3-70b-versatile"

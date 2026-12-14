@@ -8,7 +8,7 @@ a category-wise budget breakdown, weather and practical tips. It is the `planner
 
 ## How it works
 
-1. A **LangGraph ReAct agent** (OpenAI by default, Groq optional) researches the trip with tools:
+1. A **LangGraph ReAct agent** (OpenAI by default, Gemini or Groq optional) researches the trip with tools:
    live weather (OpenWeatherMap), attractions, restaurants, activities and transport (Google Places, Tavily fallback),
    currency conversion (ExchangeRate API) and a cost calculator.
 2. For `POST /plan`, a second **structured-output** call turns the research into a validated JSON plan
@@ -17,7 +17,7 @@ a category-wise budget breakdown, weather and practical tips. It is the `planner
 
 ## Tech stack
 
-Python 3.11 · FastAPI · LangGraph / LangChain · OpenAI (`gpt-5.4-mini` by default) · pydantic · Docker · pytest
+Python 3.11 · FastAPI · LangGraph / LangChain · OpenAI or Google Gemini (switch with `LLM_PROVIDER`) · pydantic · Docker · pytest
 
 ## API
 
@@ -36,7 +36,7 @@ If `PLANNER_API_KEY` is set, every call to `/plan` and `/query` must send it in 
 
 Keys live in TripSync's single root `.env` (template: [`../.env.example`](../.env.example)); the agent loads it automatically.
 Fill in `OPENAI_API_KEY`, `GPLACES_API_KEY`, `TAVILY_API_KEY`, `OPENWEATHERMAP_API_KEY`, `EXCHANGE_RATE_API_KEY`.
-`OPENAI_MODEL` picks the model. Set `LLM_PROVIDER=groq` with `GROQ_API_KEY` to use Groq instead. `.env` is git-ignored; never commit it.
+`OPENAI_MODEL` picks the model. For a free setup use `LLM_PROVIDER=gemini` with `GEMINI_API_KEY` (default model `gemini-3.5-flash-lite`); `LLM_PROVIDER=groq` with `GROQ_API_KEY` also works. `.env` is git-ignored; never commit it.
 
 ```bash
 cd planner-agent

@@ -22,9 +22,9 @@ def default_provider() -> str:
 
 
 class ModelLoader(BaseModel):
-    """Loads the chat model. OpenAI is the default; set LLM_PROVIDER=groq to use Groq.
-    The model name comes from OPENAI_MODEL / GROQ_MODEL, else config/config.yaml."""
-    model_provider: Literal["groq", "openai"] = Field(default_factory=default_provider)
+    """Loads the chat model. LLM_PROVIDER picks it: openai (default), gemini (free tier) or groq.
+    The model name comes from OPENAI_MODEL / GEMINI_MODEL / GROQ_MODEL, else config/config.yaml."""
+    model_provider: Literal["openai", "gemini", "groq"] = Field(default_factory=default_provider)
     config: Optional[ConfigLoader] = Field(default=None, exclude=True)
 
     model_config = {"arbitrary_types_allowed": True}
@@ -34,7 +34,7 @@ class ModelLoader(BaseModel):
 
     @property
     def model_name(self) -> str:
-        env_key = "OPENAI_MODEL" if self.model_provider == "openai" else "GROQ_MODEL"
+        env_key = f"{self.model_provider.upper()}_MODEL"
         return os.getenv(env_key) or self.config["llm"][self.model_provider]["model_name"]
 
     def load_llm(self):
@@ -44,6 +44,12 @@ class ModelLoader(BaseModel):
             if not api_key:
                 raise RuntimeError("OPENAI_API_KEY is not set")
             return ChatOpenAI(model=self.model_name, api_key=api_key, timeout=120, max_retries=2)
+        if self.model_provider == "gemini":
+            from langchain_google_genai import ChatGoogleGenerativeAI
+            api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+            if not api_key:
+                raise RuntimeError("GEMINI_API_KEY is not set")
+            return ChatGoogleGenerativeAI(model=self.model_name, google_api_key=api_key, timeout=120, max_retries=2)
         if self.model_provider == "groq":
             from langchain_groq import ChatGroq
             api_key = os.getenv("GROQ_API_KEY")

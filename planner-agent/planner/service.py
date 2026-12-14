@@ -37,6 +37,21 @@ def build_question(req: PlanRequest) -> str:
     return " ".join(parts)
 
 
+def _as_text(content) -> str:
+    """Gemini returns message content as a list of parts; join the text parts."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict) and part.get("type") == "text":
+                parts.append(part.get("text", ""))
+        return "".join(parts)
+    return str(content)
+
+
 class PlannerService:
     """Holds the compiled agent graph and the LLM. Both are built once, on first use."""
 
@@ -63,7 +78,7 @@ class PlannerService:
     def research(self, question: str) -> str:
         output = self.graph.invoke({"messages": [HumanMessage(content=question)]})
         if isinstance(output, dict) and output.get("messages"):
-            return output["messages"][-1].content
+            return _as_text(output["messages"][-1].content)
         return str(output)
 
     def plan(self, req: PlanRequest) -> PlanResponse:
